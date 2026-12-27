@@ -34,22 +34,8 @@ export async function POST(request: Request) {
 
     const { name, password } = result.data;
     const email = result.data.email.toLowerCase();
-
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
-      return NextResponse.json(
-        { message: "An account with this email already exists." },
-        { status: 409 }
-      );
-    }
-
     const hashedPassword = await hash(password, 12);
-
     const rawToken = getUniqIdValue();
-
     const hashedToken = createHash("sha256")
       .update(rawToken)
       .digest("hex");

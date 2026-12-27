@@ -37,22 +37,35 @@ export default function RegisterPage() {
                     password,
                     confirmPassword,
                 }),
+                cache: "no-store",
             });
 
-            const data = await response.json();
+            const data = await response.json().catch(() => null);
 
             if (!response.ok) {
-                setError(data.message || "Registration failed.");
+                if (response.status === 409) {
+                    setError(
+                        data?.message ||
+                        "An account with this email already exists."
+                    );
+                } else {
+                    setError(data?.message || "Registration failed. Please try again.");
+                }
+
                 return;
             }
 
-            setMessage(data.message);
+            setMessage(
+                data?.message ||
+                "Registration successful. Please check your email."
+            );
+
             setName("");
             setEmail("");
             setPassword("");
             setConfirmPassword("");
         } catch {
-            setError("Unable to connect to the server.");
+            setError("Unable to connect to the server. Please try again.");
         } finally {
             setLoading(false);
         }
