@@ -30,8 +30,8 @@ A simple user management web application built with Next.js. It allows registere
 Clone the repository:
 
 ```bash
-git clone <https://github.com/ShakibHossain124/user_manager>
-cd UserManager
+git clone https://github.com/ShakibHossain124/user_manager.git
+cd user_manager
 npm install
 ```
 
@@ -43,5 +43,3 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to use the application.
-
----
