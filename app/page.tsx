@@ -1,5 +1,9 @@
-
 import Link from "next/link";
+import { connection } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import LogoutButton from "./dashboard/logout-button";
+
+export const instant = false;
 
 const features = [
   {
@@ -19,7 +23,11 @@ const features = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  await connection();
+
+  const user = await getCurrentUser();
+
   return (
     <main className="min-vh-100 d-flex flex-column">
       <nav className="navbar bg-white border-bottom py-3">
@@ -30,12 +38,29 @@ export default function HomePage() {
           </Link>
 
           <div className="d-flex gap-3 align-items-center">
-            <Link href="/login" className="text-decoration-none text-dark">
-              Login
-            </Link>
-            <Link href="/register" className="btn btn-primary">
-              Register
-            </Link>
+            {user ? (
+              <>
+                <span className="text-secondary d-none d-sm-inline">
+                  Welcome, <span className="fw-medium text-dark">{user.name}</span>
+                </span>
+
+                <Link href="/dashboard" className="btn btn-primary">
+                  Dashboard
+                </Link>
+
+                <LogoutButton />
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="text-decoration-none text-dark">
+                  Login
+                </Link>
+
+                <Link href="/register" className="btn btn-primary">
+                  Register
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </nav>
@@ -56,15 +81,21 @@ export default function HomePage() {
           </p>
 
           <div className="d-flex justify-content-center gap-3">
-            <Link href="/register" className="btn btn-primary btn-lg px-4">
-              Get Started
-            </Link>
-            <Link
-              href="/login"
-              className="btn btn-outline-secondary btn-lg px-4"
-            >
-              Sign In
-            </Link>
+            {user ? (
+              <Link href="/dashboard" className="btn btn-primary btn-lg px-4">
+                Go to Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link href="/register" className="btn btn-primary btn-lg px-4">
+                  Get Started
+                </Link>
+
+                <Link href="/login" className="btn btn-outline-secondary btn-lg px-4">
+                  Sign In
+                </Link>
+              </>
+            )}
           </div>
 
           <div className="row g-4 mt-5 pt-4 text-start">
@@ -85,9 +116,7 @@ export default function HomePage() {
 
       <footer className="bg-white border-top py-3">
         <div className="container text-center">
-          <small className="text-secondary">
-            UserManager
-          </small>
+          <small className="text-secondary">UserManager</small>
         </div>
       </footer>
     </main>

@@ -2,11 +2,8 @@
 
 import { useState, FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
-    const router = useRouter();
-
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -62,107 +59,151 @@ export default function RegisterPage() {
     }
 
     return (
-        <main className="container py-5">
-            <div className="row justify-content-center">
-                <div className="col-12 col-sm-10 col-md-7 col-lg-5">
-                    <div className="card shadow-sm border-0">
-                        <div className="card-body p-4 p-md-5">
-                            <h2 className="text-center mb-2">Create Account</h2>
+        <main className="min-vh-100 d-flex flex-column">
+            <nav className="navbar bg-white border-bottom py-3">
+                <div className="container">
+                    <Link href="/" className="navbar-brand fw-bold fs-4">
+                        <i className="bi bi-grid-1x2-fill text-primary me-2" />
+                        UserManager
+                    </Link>
 
-                            <p className="text-center text-muted mb-4">
-                                Register for UserManager
-                            </p>
+                    <div className="d-flex gap-3 align-items-center">
+                        <Link href="/login" className="text-decoration-none text-dark">
+                            Login
+                        </Link>
+                        <Link href="/register" className="btn btn-primary">
+                            Register
+                        </Link>
+                    </div>
+                </div>
+            </nav>
 
-                            {message && (
-                                <div className="alert alert-success" role="status">
-                                    {message}
-                                </div>
-                            )}
+            <section className="flex-grow-1 d-flex align-items-center py-5">
+                <div className="container">
+                    <div className="row justify-content-center">
+                        <div className="col-12 col-sm-10 col-md-7 col-lg-5">
+                            <div className="bg-white border rounded-3 p-4 p-md-5">
+                                <div className="text-center mb-4">
+                                    <div className="mb-3">
+                                        <i className="bi bi-person-plus text-primary fs-1" />
+                                    </div>
 
-                            {error && (
-                                <div className="alert alert-danger" role="alert">
-                                    {error}
-                                </div>
-                            )}
+                                    <h2 className="fw-bold mb-2">Create Account</h2>
 
-                            <form onSubmit={handleSubmit}>
-                                <div className="mb-3">
-                                    <label htmlFor="name" className="form-label">
-                                        Full Name
-                                    </label>
-
-                                    <input
-                                        id="name"
-                                        type="text"
-                                        className="form-control"
-                                        value={name}
-                                        onChange={(e) => setName(e.target.value)}
-                                        required
-                                    />
+                                    <p className="text-secondary mb-0">
+                                        Register for UserManager
+                                    </p>
                                 </div>
 
-                                <div className="mb-3">
-                                    <label htmlFor="email" className="form-label">
-                                        Email Address
-                                    </label>
+                                {message && (
+                                    <div className="alert alert-success" role="status">
+                                        {message}
+                                    </div>
+                                )}
 
-                                    <input
-                                        id="email"
-                                        type="email"
-                                        className="form-control"
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        required
-                                    />
-                                </div>
+                                {error && (
+                                    <div className="alert alert-danger" role="alert">
+                                        {error}
+                                    </div>
+                                )}
 
-                                <div className="mb-3">
-                                    <label htmlFor="password" className="form-label">
-                                        Password
-                                    </label>
+                                <form onSubmit={handleSubmit}>
+                                    <div className="mb-3">
+                                        <label htmlFor="name" className="form-label fw-medium">
+                                            Full Name
+                                        </label>
 
-                                    <input
-                                        id="password"
-                                        type="password"
-                                        className="form-control"
-                                        value={password}
-                                        onChange={(e) => setPassword(e.target.value)}
-                                        required
-                                    />
-                                </div>
+                                        <input
+                                            id="name"
+                                            type="text"
+                                            className="form-control py-2"
+                                            placeholder="Enter your full name"
+                                            value={name}
+                                            onChange={(e) => setName(e.target.value)}
+                                            required
+                                        />
+                                    </div>
 
-                                <div className="mb-4">
-                                    <label htmlFor="confirmPassword" className="form-label">
-                                        Confirm Password
-                                    </label>
+                                    <div className="mb-3">
+                                        <label htmlFor="email" className="form-label fw-medium">
+                                            Email Address
+                                        </label>
 
-                                    <input
-                                        id="confirmPassword"
-                                        type="password"
-                                        className="form-control"
-                                        value={confirmPassword}
-                                        onChange={(e) => setConfirmPassword(e.target.value)}
-                                        required
-                                    />
-                                </div>
+                                        <input
+                                            id="email"
+                                            type="email"
+                                            className="form-control py-2"
+                                            placeholder="Enter your email"
+                                            value={email}
+                                            onChange={(e) => setEmail(e.target.value)}
+                                            required
+                                        />
+                                    </div>
 
-                                <button
-                                    type="submit"
-                                    className="btn btn-primary w-100"
-                                    disabled={loading}
-                                >
-                                    {loading ? "Creating account..." : "Register"}
-                                </button>
-                            </form>
+                                    <div className="mb-3">
+                                        <label htmlFor="password" className="form-label fw-medium">
+                                            Password
+                                        </label>
 
-                            <p className="text-center mt-4 mb-0">
-                                Already have an account?{" "}
-                                <Link href="/login">Login</Link>
-                            </p>
+                                        <input
+                                            id="password"
+                                            type="password"
+                                            className="form-control py-2"
+                                            placeholder="Enter your password"
+                                            value={password}
+                                            onChange={(e) => setPassword(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="mb-4">
+                                        <label
+                                            htmlFor="confirmPassword"
+                                            className="form-label fw-medium"
+                                        >
+                                            Confirm Password
+                                        </label>
+
+                                        <input
+                                            id="confirmPassword"
+                                            type="password"
+                                            className="form-control py-2"
+                                            placeholder="Confirm your password"
+                                            value={confirmPassword}
+                                            onChange={(e) => setConfirmPassword(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        className="btn btn-primary w-100 py-2"
+                                        disabled={loading}
+                                    >
+                                        {loading ? "Creating account..." : "Register"}
+                                    </button>
+                                </form>
+
+                                <p className="text-center text-secondary mt-4 mb-0">
+                                    Already have an account?{" "}
+                                    <Link
+                                        href="/login"
+                                        className="text-decoration-none fw-medium"
+                                    >
+                                        Login
+                                    </Link>
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
+
+            <footer className="bg-white border-top py-3">
+                <div className="container text-center">
+                    <small className="text-secondary">UserManager</small>
+                </div>
+            </footer>
         </main>
     );
 }

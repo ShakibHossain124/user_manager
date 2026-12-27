@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 
 type User = {
     id: string;
@@ -29,6 +29,14 @@ export default function UsersTable() {
 
     const [sortColumn, setSortColumn] = useState<SortColumn>("name");
     const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+
+    const pathname = usePathname();
+
+    // Clear previous messages when navigating between routes.
+    useEffect(() => {
+        setMessage("");
+        setError("");
+    }, [pathname]);
 
     const loadUsers = useCallback(async () => {
         try {
@@ -73,7 +81,7 @@ export default function UsersTable() {
             } else if (sortColumn === "status") {
                 result = a.status.localeCompare(b.status);
             } else {
-                // Important: users who have never logged in stay at the bottom.
+                // Users who have never logged in stay at the bottom.
                 if (!a.lastLoginAt && !b.lastLoginAt) return 0;
                 if (!a.lastLoginAt) return 1;
                 if (!b.lastLoginAt) return -1;
@@ -208,12 +216,17 @@ export default function UsersTable() {
                 </div>
             )}
 
-            <div className="card mb-3">
-                <div className="card-body d-flex flex-wrap align-items-center gap-2">
+            {/* Toolbar */}
+            <div className="bg-white border rounded-3 p-3 mb-3">
+                <div className="d-flex flex-wrap align-items-center gap-2">
                     <button
                         type="button"
                         className="btn btn-danger"
-                        disabled={processing || selected.length === 0 || !hasUnblockedUsers}
+                        disabled={
+                            processing ||
+                            selected.length === 0 ||
+                            !hasUnblockedUsers
+                        }
                         onClick={() => performAction("BLOCK")}
                     >
                         <i className="bi bi-lock-fill me-1" />
@@ -254,116 +267,144 @@ export default function UsersTable() {
                     </button>
 
                     {processing && (
-                        <span className="text-muted small ms-2">
+                        <span className="text-secondary small ms-2">
                             Processing...
                         </span>
                     )}
                 </div>
             </div>
 
-            <div className="table-responsive">
-                <table className="table table-hover table-bordered align-middle bg-white">
-                    <thead className="table-light">
-                        <tr>
-                            <th className="text-center" style={{ width: "45px" }}>
-                                <input
-                                    type="checkbox"
-                                    className="form-check-input"
-                                    checked={allSelected}
-                                    onChange={toggleAll}
-                                    aria-label="Select all users"
-                                    disabled={loading || users.length === 0 || processing}
-                                />
-                            </th>
-
-                            <th>
-                                <button
-                                    type="button"
-                                    className="btn btn-link p-0 text-dark text-decoration-none fw-bold"
-                                    onClick={() => handleSort("name")}
-                                >
-                                    Name {getSortIndicator("name")}
-                                </button>
-                            </th>
-
-                            <th>
-                                <button
-                                    type="button"
-                                    className="btn btn-link p-0 text-dark text-decoration-none fw-bold"
-                                    onClick={() => handleSort("email")}
-                                >
-                                    Email {getSortIndicator("email")}
-                                </button>
-                            </th>
-
-                            <th>
-                                <button
-                                    type="button"
-                                    className="btn btn-link p-0 text-dark text-decoration-none fw-bold"
-                                    onClick={() => handleSort("lastLoginAt")}
-                                >
-                                    Last Login {getSortIndicator("lastLoginAt")}
-                                </button>
-                            </th>
-
-                            <th>
-                                <button
-                                    type="button"
-                                    className="btn btn-link p-0 text-dark text-decoration-none fw-bold"
-                                    onClick={() => handleSort("status")}
-                                >
-                                    Status {getSortIndicator("status")}
-                                </button>
-                            </th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {loading ? (
+            {/* Users Table */}
+            <div className="bg-white border rounded-3 overflow-hidden">
+                <div className="table-responsive">
+                    <table
+                        className="table table-hover align-middle mb-0"
+                        style={{ minWidth: "700px" }}
+                    >
+                        <thead className="table-light">
                             <tr>
-                                <td colSpan={5} className="text-center text-muted py-4">
-                                    Loading users...
-                                </td>
+                                <th
+                                    className="text-center"
+                                    style={{ width: "50px" }}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        className="form-check-input"
+                                        checked={allSelected}
+                                        onChange={toggleAll}
+                                        aria-label="Select all users"
+                                        disabled={
+                                            loading ||
+                                            users.length === 0 ||
+                                            processing
+                                        }
+                                    />
+                                </th>
+
+                                <th>
+                                    <button
+                                        type="button"
+                                        className="btn btn-link p-0 text-dark text-decoration-none fw-semibold"
+                                        onClick={() => handleSort("name")}
+                                    >
+                                        Name {getSortIndicator("name")}
+                                    </button>
+                                </th>
+
+                                <th>
+                                    <button
+                                        type="button"
+                                        className="btn btn-link p-0 text-dark text-decoration-none fw-semibold"
+                                        onClick={() => handleSort("email")}
+                                    >
+                                        Email {getSortIndicator("email")}
+                                    </button>
+                                </th>
+
+                                <th>
+                                    <button
+                                        type="button"
+                                        className="btn btn-link p-0 text-dark text-decoration-none fw-semibold"
+                                        onClick={() => handleSort("lastLoginAt")}
+                                    >
+                                        Last Login {getSortIndicator("lastLoginAt")}
+                                    </button>
+                                </th>
+
+                                <th>
+                                    <button
+                                        type="button"
+                                        className="btn btn-link p-0 text-dark text-decoration-none fw-semibold"
+                                        onClick={() => handleSort("status")}
+                                    >
+                                        Status {getSortIndicator("status")}
+                                    </button>
+                                </th>
                             </tr>
-                        ) : sortedUsers.length === 0 ? (
-                            <tr>
-                                <td colSpan={5} className="text-center text-muted py-4">
-                                    No users found.
-                                </td>
-                            </tr>
-                        ) : (
-                            sortedUsers.map((user) => (
-                                <tr key={user.id}>
-                                    <td className="text-center">
-                                        <input
-                                            type="checkbox"
-                                            className="form-check-input"
-                                            checked={selected.includes(user.id)}
-                                            onChange={() => toggleUser(user.id)}
-                                            aria-label={`Select ${user.name}`}
-                                            disabled={processing}
-                                        />
+                        </thead>
+
+                        <tbody>
+                            {loading ? (
+                                <tr>
+                                    <td
+                                        colSpan={5}
+                                        className="text-center text-secondary py-5"
+                                    >
+                                        Loading users...
                                     </td>
-
-                                    <td>{user.name}</td>
-                                    <td>{user.email}</td>
-
-                                    <td>
-                                        {user.lastLoginAt
-                                            ? new Date(user.lastLoginAt).toLocaleString()
-                                            : "Never"}
-                                    </td>
-
-                                    <td>{getStatusBadge(user.status)}</td>
                                 </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+                            ) : sortedUsers.length === 0 ? (
+                                <tr>
+                                    <td
+                                        colSpan={5}
+                                        className="text-center text-secondary py-5"
+                                    >
+                                        No users found.
+                                    </td>
+                                </tr>
+                            ) : (
+                                sortedUsers.map((user) => (
+                                    <tr key={user.id}>
+                                        <td className="text-center">
+                                            <input
+                                                type="checkbox"
+                                                className="form-check-input"
+                                                checked={selected.includes(user.id)}
+                                                onChange={() => toggleUser(user.id)}
+                                                aria-label={`Select ${user.name}`}
+                                                disabled={processing}
+                                            />
+                                        </td>
 
-                <small className="text-muted">
-                    {selected.length} of {users.length} users selected
-                </small>
+                                        <td className="fw-medium">
+                                            {user.name}
+                                        </td>
+
+                                        <td>{user.email}</td>
+
+                                        <td className="text-secondary">
+                                            {user.lastLoginAt
+                                                ? new Date(
+                                                    user.lastLoginAt
+                                                ).toLocaleString()
+                                                : "Never"}
+                                        </td>
+
+                                        <td>
+                                            {getStatusBadge(user.status)}
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div className="border-top px-3 py-3">
+                    <small className="text-secondary">
+                        {selected.length} of {users.length} users selected
+                    </small>
+                </div>
             </div>
         </>
     );
